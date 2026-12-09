@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auto Dashboard</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+
+    <div class="dashboard">
+
+        <svg class="snelheidsmeter" viewBox="0 0 300 300">
+
+            <!-- Achtergrond van de meter -->
+            <circle cx="150" cy="150" r="120"
+                fill="#131923" stroke="#334155" stroke-width="3"/>
+
+            <!-- Blauwe rand -->
+            <path d="M 65.15 234.85 A 120 120 0 1 1 234.85 234.85"
+                fill="none" stroke="#38bdf8" stroke-width="4"/>
+
+            <!-- Streepjes -->
+            <g stroke="white" stroke-width="2">
+                <line x1="150" y1="40" x2="150" y2="53"
+                    transform="rotate(-135 150 150)"/>
+
+                <line x1="150" y1="40" x2="150" y2="53"
+                    transform="rotate(-90 150 150)"/>
+
+                <line x1="150" y1="40" x2="150" y2="53"
+                    transform="rotate(-45 150 150)"/>
+
+                <line x1="150" y1="40" x2="150" y2="53"/>
+
+                <line x1="150" y1="40" x2="150" y2="53"
+                    transform="rotate(45 150 150)"/>
+
+                <line x1="150" y1="40" x2="150" y2="53"
+                    transform="rotate(90 150 150)"/>
+
+                <line x1="150" y1="40" x2="150" y2="53"
+                    transform="rotate(135 150 150)"/>
+            </g>
+
+            <!-- Snelheidsgetallen -->
+            <g fill="white" font-size="12" text-anchor="middle">
+                <text x="89" y="215">0</text>
+                <text x="64" y="154">40</text>
+                <text x="89" y="93">80</text>
+                <text x="150" y="68">120</text>
+                <text x="211" y="93">160</text>
+                <text x="236" y="154">200</text>
+                <text x="211" y="215">240</text>
+            </g>
+
+            <!-- Wijzer -->
+            <line id="wijzer"
+                x1="150" y1="150"
+                x2="150" y2="75"
+                stroke="#38bdf8"
+                stroke-width="4"
+                stroke-linecap="round"
+                transform="rotate(-135 150 150)"/>
+
+            <!-- Middelpunt -->
+            <circle cx="150" cy="150" r="6" fill="white"/>
+
+            <!-- Digitale snelheid -->
+            <text id="snelheid" x="150" y="200"
+                fill="white" font-size="32"
+                font-weight="bold"
+                text-anchor="middle">0</text>
+
+            <text x="150" y="220" fill="gray"
+                font-size="12"
+                text-anchor="middle">km/h</text>
+
+        </svg>
+
+    </div>
+
+</body>
+</html>
