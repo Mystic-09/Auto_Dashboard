@@ -1,11 +1,14 @@
 .dashboard {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: flex-start;
+    gap: 24px;
     padding: 40px;
 }
 
-.snelheidsmeter {
+.snelheidsmeter,
+.toerenteller {
     width: 350px;
     max-width: 100%;
 }
