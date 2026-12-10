@@ -1,11 +1,13 @@
 class CarSimulation {
-    constructor() {
+    constructor(odometer = 0, tripDistance = 0) {
         this.speed = 0;
         this.rpm = 800;
         this.fuel = 100;
         this.temperature = 20;
         this.throttle = 0;
         this.brake = 0;
+        this.odometer = odometer;
+        this.tripDistance = tripDistance;
     }
 
     update(deltaTime = 1 / 60) {
@@ -17,6 +19,10 @@ class CarSimulation {
             0,
             Math.min(240, this.speed + (acceleration - braking - coasting) * deltaTime)
         );
+        const distanceDriven = (this.speed * deltaTime) / 3600;
+        this.odometer += distanceDriven;
+        this.tripDistance += distanceDriven;
+
         const targetRpm = Math.min(
             8000,
             800 + (this.speed / 240) * 6200 + this.throttle * 1000
@@ -31,6 +37,10 @@ class CarSimulation {
         return this.getData();
     }
 
+    resetTripDistance() {
+        this.tripDistance = 0;
+    }
+
     setControls(throttle, brake) {
         this.throttle = Math.max(0, Math.min(throttle, 1));
         this.brake = Math.max(0, Math.min(brake, 1));
@@ -41,7 +51,9 @@ class CarSimulation {
             speed: Math.round(this.speed),
             rpm: Math.round(this.rpm),
             fuel: Math.round(this.fuel),
-            temperature: Math.round(this.temperature)
+            temperature: Math.round(this.temperature),
+            odometer: this.odometer,
+            tripDistance: this.tripDistance
         };
     }
 }
