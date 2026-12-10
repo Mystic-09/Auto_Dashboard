@@ -1,58 +1,55 @@
-// Class aanmaken + variabelen initialiseren
 class CarSimulation {
     constructor() {
         this.speed = 0;
         this.rpm = 800;
         this.fuel = 100;
-        this.tempature = 20;
+        this.temperature = 20;
         this.throttle = 0;
         this.brake = 0;
     }
 
-    update() {
-        // sneller gaan
-        this.speed += this.throttle * 0.15;
+    update(deltaTime = 1 / 60) {
+        const acceleration = this.throttle * 45;
+        const braking = this.brake * 100;
+        const coasting = this.throttle === 0 ? 8 : 0;
 
-        // afremmen
-        this.speed -= this.brake * 0.25;
-
-        // snelheid begrenzen
-        this.speed = Math.max(0, Math.min(this.speed, 220));
-
-        // toerental berekenen
-        this.rpm = rpmRound(
-            800 + this.speed * 35
+        this.speed = Math.max(
+            0,
+            Math.min(240, this.speed + (acceleration - braking - coasting) * deltaTime)
         );
-
-        // brandstofverbruik berekenen
-        if (this.throttle > 0) {
-            this.fuel -= this.throttle * 0.001;
-        }
-
-        this.fuel = Math.max(0, this.fuel);
-
-        // temperatuur berekenen
-
-        if (this.tempature < 90) {
-            this.temperatur += 0.01;
-        }
+        const targetRpm = Math.min(
+            8000,
+            800 + (this.speed / 240) * 6200 + this.throttle * 1000
+        );
+        this.rpm += (targetRpm - this.rpm) * Math.min(1, deltaTime * 3);
+        this.fuel = Math.max(0, this.fuel - this.throttle * 0.06 * deltaTime);
+        this.temperature = Math.min(
+            90,
+            this.temperature + this.throttle * 0.6 * deltaTime
+        );
 
         return this.getData();
     }
 
     setControls(throttle, brake) {
-        this.throttle = math.max(0, Math.min(throttle, 1));
-        this.brake = math.max(0, Math.min(brake, 1));
+        this.throttle = Math.max(0, Math.min(throttle, 1));
+        this.brake = Math.max(0, Math.min(brake, 1));
     }
 
     getData() {
         return {
-            speed: math.round(this.speed),
-            rpm: this.rpm,
-            fuel: math.round(this.fuel),
-            tempature: math.round(this.tempature)
+            speed: Math.round(this.speed),
+            rpm: Math.round(this.rpm),
+            fuel: Math.round(this.fuel),
+            temperature: Math.round(this.temperature)
         };
     }
 }
 
-module.exports = CarSimulation;
+if (typeof module !== "undefined" && module.exports) {
+    module.exports = CarSimulation;
+}
+
+if (typeof window !== "undefined") {
+    window.CarSimulation = CarSimulation;
+}

@@ -3,9 +3,9 @@ const speedDisplay = document.getElementById("snelheid");
 const rpmNeedle = document.getElementById("toerental-wijzer");
 const rpmDisplay = document.getElementById("toerental");
 
+const car = new CarSimulation();
 const maxSpeed = 240;
 const maxRpm = 8000;
-let speed = 0;
 let previousTime = 0;
 
 function updateDashboard(time) {
@@ -23,19 +23,16 @@ function updateDashboard(time) {
         ? controller.buttons[6].value
         : 0;
 
-    const acceleration = gas * 45;
-    const braking = brake * 100;
-    const coasting = gas === 0 ? 8 : 0;
-    speed = Math.max(0, Math.min(maxSpeed, speed + (acceleration - braking - coasting) * deltaTime));
+    car.setControls(gas, brake);
+    const data = car.update(deltaTime);
 
-    const rpm = Math.min(maxRpm, 800 + (speed / maxSpeed) * 6200 + gas * 1000);
-    const speedAngle = -135 + (speed / maxSpeed) * 270;
-    const rpmAngle = -135 + (rpm / maxRpm) * 270;
+    const speedAngle = -135 + (data.speed / maxSpeed) * 270;
+    const rpmAngle = -135 + (data.rpm / maxRpm) * 270;
 
     speedNeedle.setAttribute("transform", `rotate(${speedAngle} 150 150)`);
-    speedDisplay.textContent = Math.round(speed);
+    speedDisplay.textContent = data.speed;
     rpmNeedle.setAttribute("transform", `rotate(${rpmAngle} 150 150)`);
-    rpmDisplay.textContent = Math.round(rpm);
+    rpmDisplay.textContent = data.rpm;
 
     requestAnimationFrame(updateDashboard);
 }
