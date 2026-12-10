@@ -164,12 +164,12 @@
         </svg>
 
         <div class="afstandmeters">
-            <p class="dagteller" aria-label="Dagteller: 0 kilometer">
-                <span class="afstand-label"></span>
-                <span class="dagteller-waarde">000.0 <span>km</span></span>
+            <p id="dagteller" class="dagteller" aria-label="Dagteller: 0 kilometer. Druk op Y om te resetten.">
+                <span class="afstand-label">DAGTELLER (Y: RESET)</span>
+                <span class="dagteller-waarde"><output id="dagteller-waarde">000.0</output> <span>km</span></span>
             </p>
-            <p class="kilometerstand" aria-label="Kilometerstand: 000000 kilometer">
-                000000 <span>km</span>
+            <p id="kilometerstand" class="kilometerstand" aria-label="Kilometerstand: 000000 kilometer">
+                <output id="kilometerstand-waarde">000000</output> <span>km</span>
             </p>
         </div>
 
