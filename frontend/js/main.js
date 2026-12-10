@@ -1,35 +1,43 @@
-const statusElement = document.getElementById("status");
-const controllerElement = document.getElementById("controller");
-const rtValueElement = document.getElementById("rt-value");
-const ltValueElement = document.getElementById("lt-value");
-const rtBarElement = document.getElementById("rt-bar");
-const ltBarElement = document.getElementById("lt-bar");
+const speedNeedle = document.getElementById("wijzer");
+const speedDisplay = document.getElementById("snelheid");
+const rpmNeedle = document.getElementById("toerental-wijzer");
+const rpmDisplay = document.getElementById("toerental");
 
-function updateController() {
-    const controllers = navigator.getGamepads();
-    const controller = controllers[0];
+const maxSpeed = 240;
+const maxRpm = 8000;
+let speed = 0;
+let previousTime = 0;
 
-    if (!controller) {
-        controllerElement.hidden = true;
-        statusElement.textContent = "Geen controller gevonden";
-        statusElement.className = "status status--disconnected";
-        requestAnimationFrame(updateController);
-        return;
-    }
+function updateDashboard(time) {
+    const deltaTime = previousTime
+        ? Math.min((time - previousTime) / 1000, 0.1)
+        : 0;
+    previousTime = time;
 
-    controllerElement.hidden = false;
-    statusElement.textContent = "Controller verbonden";
-    statusElement.className = "status status--connected";
+    const gamepads = navigator.getGamepads ? navigator.getGamepads() : [];
+    const controller = gamepads[0];
+    const gas = controller && controller.buttons[7]
+        ? controller.buttons[7].value
+        : 0;
+    const brake = controller && controller.buttons[6]
+        ? controller.buttons[6].value
+        : 0;
 
-    const gas = controller.buttons[7].value;
-    const rem = controller.buttons[6].value;
+    const acceleration = gas * 45;
+    const braking = brake * 100;
+    const coasting = gas === 0 ? 8 : 0;
+    speed = Math.max(0, Math.min(maxSpeed, speed + (acceleration - braking - coasting) * deltaTime));
 
-    rtValueElement.textContent = `${Math.round(gas * 100)}%`;
-    ltValueElement.textContent = `${Math.round(rem * 100)}%`;
-    rtBarElement.style.width = `${gas * 100}%`;
-    ltBarElement.style.width = `${rem * 100}%`;
+    const rpm = Math.min(maxRpm, 800 + (speed / maxSpeed) * 6200 + gas * 1000);
+    const speedAngle = -135 + (speed / maxSpeed) * 270;
+    const rpmAngle = -135 + (rpm / maxRpm) * 270;
 
-    requestAnimationFrame(updateController);
+    speedNeedle.setAttribute("transform", `rotate(${speedAngle} 150 150)`);
+    speedDisplay.textContent = Math.round(speed);
+    rpmNeedle.setAttribute("transform", `rotate(${rpmAngle} 150 150)`);
+    rpmDisplay.textContent = Math.round(rpm);
+
+    requestAnimationFrame(updateDashboard);
 }
 
-updateController();
+requestAnimationFrame(updateDashboard);
