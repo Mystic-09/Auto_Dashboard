@@ -2,6 +2,7 @@ const speedNeedle = document.getElementById("wijzer");
 const speedDisplay = document.getElementById("snelheid");
 const rpmNeedle = document.getElementById("toerental-wijzer");
 const rpmDisplay = document.getElementById("toerental");
+const engineStatus = document.getElementById("motor-status");
 
 const tripDisplay = document.getElementById("dagteller-waarde");
 const tripMeter = document.getElementById("dagteller");
@@ -36,6 +37,7 @@ const maxRpm = 8000;
 let previousTime = 0;
 let lastStorageSave = 0;
 let resetButtonWasPressed = false;
+let engineButtonWasPressed = false;
 
 function saveDistances() {
     try {
@@ -63,9 +65,17 @@ function updateDashboard(time) {
     const resetButton = controller && controller.buttons[3]
         ? controller.buttons[3].pressed
         : false;
+    const engineButton = controller && controller.buttons[0]
+        ? controller.buttons[0].pressed
+        : false;
     const resetTrip = resetButton && !resetButtonWasPressed;
+    const toggleEngine = engineButton && !engineButtonWasPressed;
     resetButtonWasPressed = resetButton;
+    engineButtonWasPressed = engineButton;
 
+    if (toggleEngine) {
+        car.toggleEngine();
+    }
     car.setControls(gas, brake);
     let data = car.update(deltaTime);
 
@@ -82,6 +92,10 @@ function updateDashboard(time) {
     speedDisplay.textContent = data.speed;
     rpmNeedle.setAttribute("transform", `rotate(${rpmAngle} 150 150)`);
     rpmDisplay.textContent = data.rpm;
+    engineStatus.textContent = data.engineRunning
+        ? "Motor aan - druk op A om uit te zetten"
+        : "Motor uit - druk op A om te starten";
+    engineStatus.classList.toggle("motor-status--running", data.engineRunning);
     tripDisplay.textContent = data.tripDistance.toFixed(1).padStart(5, "0");
     odometerDisplay.textContent = Math.floor(data.odometer).toString().padStart(6, "0");
     tripMeter.setAttribute(
