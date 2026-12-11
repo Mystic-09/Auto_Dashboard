@@ -2,6 +2,7 @@ const speedNeedle = document.getElementById("wijzer");
 const speedDisplay = document.getElementById("snelheid");
 const rpmNeedle = document.getElementById("toerental-wijzer");
 const rpmDisplay = document.getElementById("toerental");
+const gearDisplay = document.getElementById("versnelling");
 
 const tripDisplay = document.getElementById("dagteller-waarde");
 const tripMeter = document.getElementById("dagteller");
@@ -82,6 +83,8 @@ function updateDashboard(time) {
     speedDisplay.textContent = data.speed;
     rpmNeedle.setAttribute("transform", `rotate(${rpmAngle} 150 150)`);
     rpmDisplay.textContent = data.rpm;
+    gearDisplay.textContent = `G${data.gear}`;
+    gearDisplay.setAttribute("aria-label", `Versnelling ${data.gear}`);
     tripDisplay.textContent = data.tripDistance.toFixed(1).padStart(5, "0");
     odometerDisplay.textContent = Math.floor(data.odometer).toString().padStart(6, "0");
     tripMeter.setAttribute(

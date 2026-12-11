@@ -11,6 +11,10 @@ Het dashboard heeft als doel om klassieke dashboardinformatie te simuleren, waar
 - Waarschuwingsmeldingen
 - Dag- en nachtmodus
 - Bediening via de RT- en LT-triggers van een Xbox-controller
+- Automatisch schakelen: rond 2000 rpm bij weinig gas, later bij meer gas en kickdown bij volgas
+- Het toerental beweegt geleidelijk bij versnellen en schakelen
+- Weergave van de huidige versnelling op de toerenteller
+- Rijgedrag houdt rekening met motorkoppel, overbrengingsverhoudingen, voertuiggewicht, luchtweerstand, uitrollen en motorremming
 
 ## Controllerbediening
 | Controller | Dashboardactie |
