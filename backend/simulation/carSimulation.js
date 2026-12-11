@@ -33,7 +33,7 @@ function calculateEngineTorque(rpm) {
 class CarSimulation {
     constructor(odometer = 0, tripDistance = 0) {
         this.speed = 0;
-        this.rpm = IDLE_RPM;
+        this.rpm = 0;
         this.gear = 1;
         this.maxGear = GEAR_RATIOS.length;
         this.fuel = 100;
@@ -41,6 +41,7 @@ class CarSimulation {
         this.tempature = this.temperature;
         this.throttle = 0;
         this.brake = 0;
+        this.engineRunning = false;
         this.odometer = odometer;
         this.tripDistance = tripDistance;
         this.shiftCooldown = 0;
@@ -50,7 +51,7 @@ class CarSimulation {
 
     update(deltaTime = 1 / 60) {
         const elapsed = Math.max(0, Math.min(deltaTime, 0.1));
-        if (this.throttle < 0.95) {
+        if (!this.engineRunning || this.throttle < 0.95) {
             this.kickdownRequested = false;
         } else if (this.previousThrottle < 0.95 && this.gear > 1) {
             this.kickdownRequested = true;
@@ -59,9 +60,11 @@ class CarSimulation {
 
         const speedMetersPerSecond = this.speed / 3.6;
         const gearRatio = GEAR_RATIOS[this.gear - 1] * FINAL_DRIVE_RATIO;
-        const engineTorque = this.throttle > 0
-            ? calculateEngineTorque(this.rpm) * this.throttle
-            : -18;
+        const engineTorque = !this.engineRunning
+            ? 0
+            : this.throttle > 0
+                ? calculateEngineTorque(this.rpm) * this.throttle
+                : -18;
         const driveForce = (
             engineTorque * gearRatio * VEHICLE.drivetrainEfficiency / VEHICLE.wheelRadius
         );
@@ -82,7 +85,9 @@ class CarSimulation {
         this.tripDistance += distanceDriven;
 
         this.shiftCooldown = Math.max(0, this.shiftCooldown - elapsed);
-        const targetRpm = calculateEngineRpm(this.speed, this.gear, this.throttle);
+        const targetRpm = this.engineRunning
+            ? calculateEngineRpm(this.speed, this.gear, this.throttle)
+            : 0;
         const rpmDifference = targetRpm - this.rpm;
         this.rpm += Math.sign(rpmDifference) * Math.min(
             Math.abs(rpmDifference),
@@ -91,7 +96,7 @@ class CarSimulation {
 
         const upshiftRpm = 2000 + this.throttle * 3500;
         const previousGear = this.gear;
-        if (this.shiftCooldown === 0 && this.kickdownRequested && this.gear > 1) {
+        if (this.engineRunning && this.shiftCooldown === 0 && this.kickdownRequested && this.gear > 1) {
             const kickdownRpm = calculateEngineRpm(this.speed, this.gear - 1, this.throttle);
             this.kickdownRequested = false;
             if (kickdownRpm < REDLINE_RPM) {
@@ -99,19 +104,21 @@ class CarSimulation {
             } else if (this.rpm >= upshiftRpm && this.gear < this.maxGear) {
                 this.gear += 1;
             }
-        } else if (this.shiftCooldown === 0 && this.rpm >= upshiftRpm && this.gear < this.maxGear) {
+        } else if (this.engineRunning && this.shiftCooldown === 0 && this.rpm >= upshiftRpm && this.gear < this.maxGear) {
             this.gear += 1;
-        } else if (this.shiftCooldown === 0 && this.rpm < 1300 && this.gear > 1) {
+        } else if (this.engineRunning && this.shiftCooldown === 0 && this.rpm < 1300 && this.gear > 1) {
             this.gear -= 1;
         }
         if (this.gear !== previousGear) {
             this.shiftCooldown = 0.45;
         }
 
-        this.fuel = Math.max(0, this.fuel - this.throttle * 0.06 * elapsed);
+        if (this.engineRunning) {
+            this.fuel = Math.max(0, this.fuel - this.throttle * 0.06 * elapsed);
+        }
         this.temperature = Math.min(
             90,
-            this.temperature + this.throttle * 0.6 * elapsed
+            this.temperature + (this.engineRunning ? this.throttle * 0.6 : 0) * elapsed
         );
         this.tempature = this.temperature;
 
@@ -122,8 +129,16 @@ class CarSimulation {
         this.tripDistance = 0;
     }
 
+    toggleEngine() {
+        this.engineRunning = !this.engineRunning;
+        this.throttle = 0;
+        return this.engineRunning;
+    }
+
     setControls(throttle, brake) {
-        this.throttle = Math.max(0, Math.min(throttle, 1));
+        this.throttle = this.engineRunning
+            ? Math.max(0, Math.min(throttle, 1))
+            : 0;
         this.brake = Math.max(0, Math.min(brake, 1));
     }
 
@@ -136,7 +151,8 @@ class CarSimulation {
             temperature: Math.round(this.temperature),
             tempature: Math.round(this.tempature),
             odometer: this.odometer,
-            tripDistance: this.tripDistance
+            tripDistance: this.tripDistance,
+            engineRunning: this.engineRunning
         };
     }
 }

@@ -2,21 +2,27 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const CarSimulation = require('../backend/simulation/carSimulation');
 
-test('accelerates and updates derived values', () => {
+function createRunningCar() {
     const car = new CarSimulation();
+    car.toggleEngine();
+    return car;
+}
+
+test('accelerates and updates derived values', () => {
+    const car = createRunningCar();
 
     car.setControls(1, 0);
     const data = car.update();
 
     assert.ok(car.speed > 0);
-    assert.ok(data.rpm > 800);
+    assert.ok(data.rpm > 0);
     assert.ok(data.fuel <= 100);
     assert.ok(data.temperature >= 20);
     assert.equal(data.tempature, data.temperature);
 });
 
 test('acceleration takes longer to build speed', () => {
-    const car = new CarSimulation();
+    const car = createRunningCar();
     car.setControls(1, 0);
 
     for (let i = 0; i < 60; i++) {
@@ -28,7 +34,7 @@ test('acceleration takes longer to build speed', () => {
 });
 
 test('clamps throttle, brake and maximum speed', () => {
-    const car = new CarSimulation();
+    const car = createRunningCar();
 
     car.setControls(5, -1);
     assert.equal(car.throttle, 1);
@@ -40,7 +46,7 @@ test('clamps throttle, brake and maximum speed', () => {
 });
 
 test('brakes the car and never uses a negative speed', () => {
-    const car = new CarSimulation();
+    const car = createRunningCar();
 
     car.setControls(1, 0);
     car.update();
@@ -52,7 +58,7 @@ test('brakes the car and never uses a negative speed', () => {
 
 test('shifts at lower rpm with light throttle than with full throttle', () => {
     function speedAtFirstShift(throttle) {
-        const car = new CarSimulation();
+        const car = createRunningCar();
         car.setControls(throttle, 0);
 
         for (let i = 0; i < 10000 && car.gear === 1; i++) {
@@ -67,7 +73,7 @@ test('shifts at lower rpm with light throttle than with full throttle', () => {
 });
 
 test('shifts down when rpm falls and exposes the current gear', () => {
-    const car = new CarSimulation();
+    const car = createRunningCar();
     car.gear = 3;
 
     const data = car.update();
@@ -76,7 +82,7 @@ test('shifts down when rpm falls and exposes the current gear', () => {
 });
 
 test('engine rpm follows an upshift without jumping', () => {
-    const car = new CarSimulation();
+    const car = createRunningCar();
     car.speed = 60;
     car.rpm = 5400;
     car.setControls(1, 0);
@@ -91,7 +97,7 @@ test('engine rpm follows an upshift without jumping', () => {
 });
 
 test('full throttle kicks down one gear without an rpm jump', () => {
-    const car = new CarSimulation();
+    const car = createRunningCar();
     car.speed = 100;
     car.gear = 5;
     car.rpm = 2500;
@@ -107,7 +113,7 @@ test('full throttle kicks down one gear without an rpm jump', () => {
 });
 
 test('the car slows down naturally when coasting', () => {
-    const car = new CarSimulation();
+    const car = createRunningCar();
     car.speed = 60;
     car.gear = 3;
 
@@ -116,4 +122,15 @@ test('the car slows down naturally when coasting', () => {
     }
 
     assert.ok(car.speed < 60);
+});
+
+test('throttle only works while the engine is running', () => {
+    const car = new CarSimulation();
+
+    car.setControls(1, 0);
+    assert.equal(car.throttle, 0);
+    assert.equal(car.toggleEngine(), true);
+    car.setControls(1, 0);
+
+    assert.equal(car.throttle, 1);
 });
