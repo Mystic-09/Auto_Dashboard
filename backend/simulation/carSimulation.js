@@ -4,6 +4,7 @@ class CarSimulation {
         this.rpm = 800;
         this.fuel = 100;
         this.temperature = 20;
+        this.tempature = this.temperature;
         this.throttle = 0;
         this.brake = 0;
         this.odometer = odometer;
@@ -33,6 +34,7 @@ class CarSimulation {
             90,
             this.temperature + this.throttle * 0.6 * deltaTime
         );
+        this.tempature = this.temperature;
 
         return this.getData();
     }
@@ -52,6 +54,7 @@ class CarSimulation {
             rpm: Math.round(this.rpm),
             fuel: Math.round(this.fuel),
             temperature: Math.round(this.temperature),
+            tempature: Math.round(this.tempature),
             odometer: this.odometer,
             tripDistance: this.tripDistance
         };
